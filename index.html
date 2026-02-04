@@ -3,74 +3,820 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Парфюм Клуб</title>
+  <title>FreshClub - покупки по клубным ценам</title>
+
+  <!-- Telegram WebApp (не обязателен, но улучшает поведение в mini app) -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, Arial; margin: 0; padding: 16px; }
-    .card { border: 1px solid #e5e5e5; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
-    .btn { width: 100%; padding: 14px; border-radius: 12px; border: 0; font-size: 16px; }
-    .row { display: flex; gap: 8px; }
-    .pill { padding: 10px 12px; border: 1px solid #e5e5e5; border-radius: 999px; flex: 1; text-align: center; }
+    :root{
+      --bg: #0b0c0f;
+      --panel: rgba(255,255,255,.06);
+      --panel2: rgba(255,255,255,.09);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.65);
+      --line: rgba(255,255,255,.12);
+      --good: rgba(120,255,180,.92);
+      --bad: rgba(255,140,140,.92);
+      --chip: rgba(255,255,255,.08);
+      --chip2: rgba(255,255,255,.14);
+      --accent: rgba(255,255,255,.92);
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --r: 18px;
+      --pad: 14px;
+    }
+
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(120,255,180,.18), transparent 60%),
+        radial-gradient(1200px 600px at 90% -10%, rgba(120,190,255,.18), transparent 60%),
+        radial-gradient(800px 500px at 50% 110%, rgba(255,180,120,.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding: 18px 14px 90px;
+    }
+
+    a{ color: inherit; text-decoration: none; }
+
+    .wrap{ max-width: 980px; margin: 0 auto; }
+
+    .topbar{
+      display:flex;
+      gap: 12px;
+      align-items:center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 10px;
+      z-index: 5;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      min-width: 160px;
+    }
+    .logo{
+      width: 34px; height: 34px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(120,255,180,.95), rgba(120,190,255,.95));
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    .brand h1{
+      margin:0;
+      font-size: 14px;
+      letter-spacing: .2px;
+      line-height: 1.1;
+    }
+    .brand span{
+      display:block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .search{
+      flex: 1;
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      min-width: 140px;
+    }
+    .search input{
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .search .hint{
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .actions{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+    }
+
+    .btn{
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform .08s ease, background .15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover{ background: rgba(255,255,255,.09); }
+    .btn:active{ transform: scale(.99); }
+
+    .btn.primary{
+      border: 1px solid rgba(255,255,255,.18);
+      background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.06));
+    }
+
+    .hero{
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 12px;
+    }
+
+    .card{
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border-radius: calc(var(--r) + 4px);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero .left h2{
+      margin: 0 0 6px;
+      font-size: 22px;
+      letter-spacing: .2px;
+    }
+    .hero .left p{
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .pillrow{
+      display:flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .pill{
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .membership{
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .membership .price{
+      display:flex;
+      gap: 10px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+    .membership .price b{
+      font-size: 26px;
+      letter-spacing: .2px;
+    }
+    .membership .price span{
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .membership .mini{
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .section{
+      margin-top: 14px;
+    }
+    .section h3{
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: var(--text);
+      letter-spacing: .2px;
+    }
+
+    .cats{
+      display:flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip{
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--chip);
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .15s ease, transform .08s ease;
+    }
+    .chip:hover{ background: var(--chip2); }
+    .chip:active{ transform: scale(.99); }
+    .chip.active{
+      background: rgba(255,255,255,.14);
+      color: var(--text);
+      border-color: rgba(255,255,255,.20);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .product{
+      overflow:hidden;
+      position: relative;
+    }
+    .thumb{
+      height: 130px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(800px 250px at 30% 20%, rgba(120,255,180,.22), transparent 55%),
+        radial-gradient(700px 250px at 80% 30%, rgba(120,190,255,.18), transparent 55%),
+        rgba(255,255,255,.04);
+      display:flex;
+      align-items:flex-end;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .tag{
+      font-size: 12px;
+      color: rgba(255,255,255,.72);
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.20);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    .pname{
+      margin:0;
+      font-size: 14px;
+      letter-spacing: .15px;
+      line-height: 1.25;
+    }
+    .pdesc{
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      min-height: 32px;
+    }
+
+    .prices{
+      margin-top: 10px;
+      display:grid;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .row{
+      display:flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+    }
+    .row b{ color: var(--text); font-weight: 600; }
+    .save{ color: var(--good); font-weight: 600; }
+
+    .pactions{
+      display:flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .pactions .btn{
+      flex: 1;
+      text-align: center;
+    }
+
+    .footerbar{
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(0,0,0,.00), rgba(0,0,0,.72) 45%, rgba(0,0,0,.86));
+      backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+    .footerbar .inner{
+      max-width: 980px;
+      margin: 0 auto;
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      justify-content: space-between;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      border-radius: 18px;
+      padding: 10px 12px;
+    }
+    .cartinfo{
+      display:flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .cartinfo small{ color: var(--muted); }
+    .cartbtn{
+      display:flex;
+      gap: 8px;
+      align-items:center;
+    }
+    .badge{
+      min-width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display:flex;
+      align-items:center;
+      justify-content: center;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.20);
+      color: var(--text);
+      font-size: 12px;
+      padding: 0 8px;
+    }
+
+    dialog{
+      border: 1px solid var(--line);
+      background: #0b0c0f;
+      color: var(--text);
+      border-radius: 18px;
+      width: min(720px, calc(100% - 24px));
+      box-shadow: var(--shadow);
+      padding: 0;
+    }
+    dialog::backdrop{
+      background: rgba(0,0,0,.6);
+      backdrop-filter: blur(6px);
+    }
+    .modal{
+      padding: 14px;
+    }
+    .modal h4{
+      margin: 0 0 10px;
+      font-size: 15px;
+    }
+    .list{
+      display:grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .li{
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      border-radius: 16px;
+      padding: 12px;
+      display:grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items:center;
+    }
+    .li small{ color: var(--muted); display:block; margin-top: 2px; }
+    .li .qty{
+      display:flex;
+      gap: 8px;
+      align-items:center;
+      justify-content:flex-end;
+    }
+    .iconbtn{
+      width: 34px; height: 34px;
+      display:flex; align-items:center; justify-content:center;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      cursor: pointer;
+      user-select: none;
+    }
+    .iconbtn:hover{ background: rgba(255,255,255,.09); }
+    .closebar{
+      display:flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items:center;
+      border-top: 1px solid var(--line);
+      padding: 12px 14px;
+      background: rgba(255,255,255,.03);
+      border-radius: 0 0 18px 18px;
+    }
+
+    @media (max-width: 860px){
+      .hero{ grid-template-columns: 1fr; }
+      .grid{ grid-template-columns: repeat(2, 1fr); }
+      .brand{ min-width: 140px; }
+    }
+    @media (max-width: 520px){
+      .grid{ grid-template-columns: 1fr; }
+      .search .hint{ display:none; }
+    }
   </style>
 </head>
+
 <body>
-  <h2>Парфюм Клуб</h2>
-  <div class="card">
-    <div>Статус: <b>Демо-режим</b></div>
-    <div style="margin-top:10px" class="row">
-      <div class="pill" onclick="showCatalog()">Каталог</div>
-      <div class="pill" onclick="showHow()">Как купить</div>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>FreshClub</h1>
+          <span id="welcome">Клубные цены каждый день</span>
+        </div>
+      </div>
+
+      <div class="search" role="search">
+        <span style="opacity:.75">⌕</span>
+        <input id="q" placeholder="Поиск: креветки, яблоки, крем, аромат..." />
+        <span class="hint">Enter</span>
+      </div>
+
+      <div class="actions">
+        <div class="btn primary" id="btnJoin">Оформить клуб</div>
+        <div class="btn" id="btnHelp">Как это работает</div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="card left">
+        <h2>Покупки по клубной цене - без лишней наценки</h2>
+        <p>
+          Вы оформляете подписку и получаете доступ к закрытым ценам на фермерские продукты, морепродукты, овощи, фрукты,
+          парфюм и косметику. В демо - логика и интерфейс, оплату подключим позже.
+        </p>
+        <div class="pillrow">
+          <div class="pill">Подписка от 490 руб/мес</div>
+          <div class="pill">Экономия 10-35%</div>
+          <div class="pill">Покупка у партнёра в Telegram</div>
+          <div class="pill">Каталог обновляется ежедневно</div>
+        </div>
+      </div>
+
+      <div class="card membership">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <div>
+            <div style="color:var(--muted); font-size:12px;">Ваш статус</div>
+            <div style="font-size:16px; margin-top:4px;">
+              <b id="status">Демо-режим</b>
+            </div>
+          </div>
+          <div class="pill" id="planPill">BASIC</div>
+        </div>
+
+        <div class="price">
+          <b>490 руб</b><span>/ месяц</span>
+        </div>
+
+        <div class="mini">
+          В демо мы показываем механику и внешний вид. В реальной версии будет проверка подписки и выдача доступа.
+        </div>
+
+        <div class="btn primary" id="btnCatalog">Открыть каталог</div>
+        <div class="btn" id="btnCartOpen">Корзина</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Категории</h3>
+      <div class="cats" id="cats"></div>
+    </div>
+
+    <div class="section">
+      <h3 id="listTitle">Подборка дня</h3>
+      <div class="grid" id="grid"></div>
     </div>
   </div>
 
-  <div id="content"></div>
+  <div class="footerbar">
+    <div class="inner">
+      <div class="cartinfo">
+        <div><b id="cartSum">0 руб</b> в корзине</div>
+        <small id="cartSave">Экономия: 0 руб</small>
+      </div>
+      <div class="cartbtn">
+        <span class="badge" id="cartCount">0</span>
+        <div class="btn primary" id="btnCheckout">Оформить у партнёра</div>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="dlg">
+    <div class="modal">
+      <h4 id="dlgTitle">Корзина</h4>
+      <div id="dlgBody"></div>
+      <div class="list" id="cartList"></div>
+    </div>
+    <div class="closebar">
+      <div class="btn" id="btnClose">Закрыть</div>
+      <div class="btn primary" id="btnSend">Отправить заказ партнёру</div>
+    </div>
+  </dialog>
 
   <script>
+    // ----- Telegram WebApp enhancements -----
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.expand();
-      tg.MainButton.hide();
+      // tg.enableClosingConfirmation(); // если нужно
+      try {
+        const name = tg.initDataUnsafe?.user?.first_name;
+        if (name) document.getElementById("welcome").textContent = `Привет, ${name}. Клубные цены каждый день`;
+      } catch(e){}
     }
 
-    const demoItems = [
-      { name: "Dior Sauvage EDP 100", club: 7300, retail: 9990, partner: "partner_shop" },
-      { name: "Bleu de Chanel EDP 100", club: 10900, retail: 13990, partner: "partner_shop" },
-      { name: "Kilian Black Phantom 50", club: 15900, retail: 19990, partner: "partner_shop" }
+    // ----- Data -----
+    const CATS = [
+      { id:"all", label:"Все" },
+      { id:"farm", label:"Фермерские" },
+      { id:"sea", label:"Морепродукты" },
+      { id:"veg", label:"Овощи" },
+      { id:"fruit", label:"Фрукты" },
+      { id:"perfume", label:"Парфюм" },
+      { id:"cosmetics", label:"Косметика" }
     ];
 
-    function money(x){ return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+    // Партнёр (замени на реальный @username)
+    const DEFAULT_PARTNER = "partner_shop";
 
-    function showCatalog() {
-      const html = demoItems.map((p, idx) => `
-        <div class="card">
-          <div><b>${p.name}</b></div>
-          <div style="margin-top:6px">Цена клуба: <b>${money(p.club)}</b></div>
-          <div>Розница: ${money(p.retail)} | Экономия: <b>${money(p.retail - p.club)}</b></div>
-          <button class="btn" style="margin-top:10px" onclick="buy(${idx})">Купить у партнёра</button>
-        </div>
-      `).join("");
-      document.getElementById("content").innerHTML = `<h3>Каталог</h3>${html}`;
+    const PRODUCTS = [
+      // FARM
+      { id:"fm1", cat:"farm", name:"Молоко фермерское 1л", desc:"Свежая поставка, без длинного хранения.", club:180, retail:240, unit:"шт", tag:"Ферма", partner: DEFAULT_PARTNER },
+      { id:"fm2", cat:"farm", name:"Сыр выдержанный 200г", desc:"Плотный вкус, отлично к вину и пасте.", club:420, retail:560, unit:"шт", tag:"Ферма", partner: DEFAULT_PARTNER },
+      { id:"fm3", cat:"farm", name:"Яйцо деревенское 10шт", desc:"Крупное, яркий желток.", club:210, retail:290, unit:"уп", tag:"Ферма", partner: DEFAULT_PARTNER },
+
+      // SEAFOOD
+      { id:"sf1", cat:"sea", name:"Креветки тигровые 1кг", desc:"Заморозка, крупный калибр.", club:1450, retail:1890, unit:"кг", tag:"Море", partner: DEFAULT_PARTNER },
+      { id:"sf2", cat:"sea", name:"Лосось стейк 500г", desc:"Порционные стейки, удобный формат.", club:890, retail:1190, unit:"уп", tag:"Море", partner: DEFAULT_PARTNER },
+      { id:"sf3", cat:"sea", name:"Мидии очищенные 1кг", desc:"Для пасты, ризотто, сливочных соусов.", club:690, retail:890, unit:"кг", tag:"Море", partner: DEFAULT_PARTNER },
+
+      // VEG
+      { id:"vg1", cat:"veg", name:"Томаты сладкие 1кг", desc:"Сезонные, ароматные, плотные.", club:220, retail:320, unit:"кг", tag:"Овощи", partner: DEFAULT_PARTNER },
+      { id:"vg2", cat:"veg", name:"Огурцы хрустящие 1кг", desc:"Тонкая кожура, без горечи.", club:160, retail:240, unit:"кг", tag:"Овощи", partner: DEFAULT_PARTNER },
+      { id:"vg3", cat:"veg", name:"Авокадо 2шт", desc:"Спелость под тосты, салаты, роллы.", club:290, retail:390, unit:"уп", tag:"Овощи", partner: DEFAULT_PARTNER },
+
+      // FRUIT
+      { id:"fr1", cat:"fruit", name:"Яблоки сладкие 1кг", desc:"Хрустящие, сочные, столовый сорт.", club:140, retail:210, unit:"кг", tag:"Фрукты", partner: DEFAULT_PARTNER },
+      { id:"fr2", cat:"fruit", name:"Черника 250г", desc:"Ягода - как десерт. Партия дня.", club:260, retail:350, unit:"уп", tag:"Фрукты", partner: DEFAULT_PARTNER },
+      { id:"fr3", cat:"fruit", name:"Манго 1шт", desc:"Спелое, мягкое, сладкое.", club:220, retail:320, unit:"шт", tag:"Фрукты", partner: DEFAULT_PARTNER },
+
+      // PERFUME
+      { id:"pf1", cat:"perfume", name:"Аромат 'City Night' 50мл", desc:"Древесно-амбровый, уверенный, стойкий.", club:2790, retail:3490, unit:"шт", tag:"Парфюм", partner: DEFAULT_PARTNER },
+      { id:"pf2", cat:"perfume", name:"Аромат 'Fresh Citrus' 50мл", desc:"Цитрус + мускус, чистый вайб.", club:2390, retail:2990, unit:"шт", tag:"Парфюм", partner: DEFAULT_PARTNER },
+      { id:"pf3", cat:"perfume", name:"Аромат 'Soft Powder' 50мл", desc:"Пудровый, нежный, повседневный.", club:2590, retail:3290, unit:"шт", tag:"Парфюм", partner: DEFAULT_PARTNER },
+
+      // COSMETICS
+      { id:"cs1", cat:"cosmetics", name:"Крем для лица 50мл", desc:"Увлажнение без липкости, на каждый день.", club:690, retail:890, unit:"шт", tag:"Косметика", partner: DEFAULT_PARTNER },
+      { id:"cs2", cat:"cosmetics", name:"Сыворотка витамин C 30мл", desc:"Тон выравнивает, сияние добавляет.", club:990, retail:1290, unit:"шт", tag:"Косметика", partner: DEFAULT_PARTNER },
+      { id:"cs3", cat:"cosmetics", name:"SPF 50, 50мл", desc:"Лёгкий флюид, без белых следов.", club:840, retail:1090, unit:"шт", tag:"Косметика", partner: DEFAULT_PARTNER }
+    ];
+
+    // ----- State -----
+    let activeCat = "all";
+    let query = "";
+    const cart = new Map(); // id -> qty
+
+    // ----- Helpers -----
+    const money = (x) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    const byId = (id) => PRODUCTS.find(p => p.id === id);
+
+    function calcCart(){
+      let sum = 0;
+      let retail = 0;
+      let count = 0;
+      for (const [id, qty] of cart.entries()){
+        const p = byId(id);
+        if (!p) continue;
+        sum += p.club * qty;
+        retail += p.retail * qty;
+        count += qty;
+      }
+      return { sum, retail, count, save: Math.max(0, retail - sum) };
     }
 
-    function showHow(){
-      document.getElementById("content").innerHTML = `
-        <div class="card">
-          <h3>Как купить</h3>
-          <div>1) Оформляешь подписку (в демо - пропущено)</div>
-          <div>2) Выбираешь аромат в каталоге</div>
-          <div>3) Нажимаешь “Купить” - откроется чат партнёра с кодом</div>
+    function filtered(){
+      return PRODUCTS.filter(p => {
+        const okCat = activeCat === "all" ? true : p.cat === activeCat;
+        const q = query.trim().toLowerCase();
+        const okQ = !q ? true : (p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+        return okCat && okQ;
+      });
+    }
+
+    // ----- Render -----
+    function renderCats(){
+      const el = document.getElementById("cats");
+      el.innerHTML = "";
+      CATS.forEach(c => {
+        const d = document.createElement("div");
+        d.className = "chip" + (c.id === activeCat ? " active" : "");
+        d.textContent = c.label;
+        d.onclick = () => {
+          activeCat = c.id;
+          renderCats();
+          renderGrid();
+        };
+        el.appendChild(d);
+      });
+    }
+
+    function renderGrid(){
+      const items = filtered();
+      document.getElementById("listTitle").textContent =
+        activeCat === "all" ? "Подборка дня" : `Категория: ${CATS.find(x=>x.id===activeCat)?.label || ""}`;
+
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+
+      if (!items.length){
+        const empty = document.createElement("div");
+        empty.className = "card";
+        empty.innerHTML = `<b>Ничего не найдено</b><div style="color:var(--muted); margin-top:6px;">Попробуй другой запрос или категорию.</div>`;
+        grid.appendChild(empty);
+        return;
+      }
+
+      items.forEach(p => {
+        const save = Math.max(0, p.retail - p.club);
+        const card = document.createElement("div");
+        card.className = "card product";
+
+        card.innerHTML = `
+          <div class="thumb"><span class="tag">${p.tag}</span></div>
+          <p class="pname"><b>${p.name}</b></p>
+          <p class="pdesc">${p.desc}</p>
+
+          <div class="prices">
+            <div class="row"><span>Клубная цена</span><b>${money(p.club)} руб</b></div>
+            <div class="row"><span>Розница</span><span style="text-decoration:line-through;">${money(p.retail)} руб</span></div>
+            <div class="row"><span>Экономия</span><span class="save">${money(save)} руб</span></div>
+          </div>
+
+          <div class="pactions">
+            <div class="btn" data-add>В корзину</div>
+            <div class="btn primary" data-buy>Купить</div>
+          </div>
+        `;
+
+        card.querySelector("[data-add]").onclick = () => addToCart(p.id, 1);
+        card.querySelector("[data-buy]").onclick = () => quickBuy(p.id);
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderCartSummary(){
+      const { sum, save, count } = calcCart();
+      document.getElementById("cartSum").textContent = `${money(sum)} руб`;
+      document.getElementById("cartSave").textContent = `Экономия: ${money(save)} руб`;
+      document.getElementById("cartCount").textContent = String(count);
+    }
+
+    function renderCartDialog(){
+      const list = document.getElementById("cartList");
+      list.innerHTML = "";
+
+      const { sum, retail, save, count } = calcCart();
+
+      const body = document.getElementById("dlgBody");
+      body.innerHTML = `
+        <div style="color:var(--muted); font-size:13px;">
+          Позиций: <b style="color:var(--text)">${count}</b> ·
+          Клуб: <b style="color:var(--text)">${money(sum)} руб</b> ·
+          Розница: <span style="text-decoration:line-through;">${money(retail)} руб</span> ·
+          Экономия: <b style="color:var(--good)">${money(save)} руб</b>
         </div>
       `;
+
+      if (count === 0){
+        const empty = document.createElement("div");
+        empty.className = "card";
+        empty.style.marginTop = "12px";
+        empty.innerHTML = `<b>Корзина пустая</b><div style="color:var(--muted); margin-top:6px;">Добавь товары из каталога.</div>`;
+        list.appendChild(empty);
+        return;
+      }
+
+      for (const [id, qty] of cart.entries()){
+        const p = byId(id);
+        if (!p) continue;
+
+        const li = document.createElement("div");
+        li.className = "li";
+        li.innerHTML = `
+          <div>
+            <b>${p.name}</b>
+            <small>Клуб: ${money(p.club)} руб · Розница: ${money(p.retail)} руб</small>
+          </div>
+          <div class="qty">
+            <div class="iconbtn" data-minus>−</div>
+            <div style="min-width:20px; text-align:center;"><b>${qty}</b></div>
+            <div class="iconbtn" data-plus>+</div>
+          </div>
+        `;
+        li.querySelector("[data-minus]").onclick = () => addToCart(id, -1);
+        li.querySelector("[data-plus]").onclick = () => addToCart(id, +1);
+        list.appendChild(li);
+      }
     }
 
-    function buy(i){
-      const p = demoItems[i];
-      const code = "CLUB490";
-      const text = encodeURIComponent(`Хочу купить: ${p.name}. Код: ${code}`);
-      window.open(`https://t.me/${p.partner}?text=${text}`, "_blank");
+    // ----- Actions -----
+    function addToCart(id, delta){
+      const cur = cart.get(id) || 0;
+      const next = Math.max(0, cur + delta);
+      if (next === 0) cart.delete(id);
+      else cart.set(id, next);
+
+      renderCartSummary();
+      // если диалог открыт - перерисуем
+      const dlg = document.getElementById("dlg");
+      if (dlg.open) renderCartDialog();
+
+      if (tg) {
+        // Ненавязчивый haptic на iOS внутри Telegram
+        try { tg.HapticFeedback.impactOccurred("light"); } catch(e){}
+      }
     }
 
-    showCatalog();
+    function quickBuy(id){
+      // Быстрая покупка одного товара: открываем чат партнёра с текстом
+      const p = byId(id);
+      if (!p) return;
+      const code = "FRESH490";
+      const msg = encodeURIComponent(`Хочу купить: ${p.name}. Клубный код: ${code}`);
+      window.open(`https://t.me/${p.partner}?text=${msg}`, "_blank");
+    }
+
+    function sendCartToPartner(){
+      const { count, sum, save } = calcCart();
+      if (count === 0) return;
+
+      // Выбираем партнёра: в демо - по первому товару
+      const firstId = cart.keys().next().value;
+      const partner = byId(firstId)?.partner || DEFAULT_PARTNER;
+
+      const code = "FRESH490";
+      const lines = [];
+      for (const [id, qty] of cart.entries()){
+        const p = byId(id);
+        if (!p) continue;
+        lines.push(`${qty} x ${p.name} (клуб: ${money(p.club)} руб)`);
+      }
+
+      const text =
+        `Заказ из клуба (код: ${code})\n` +
+        lines.join("\n") +
+        `\n\nИтого по клубу: ${money(sum)} руб` +
+        `\nЭкономия: ${money(save)} руб`;
+
+      window.open(`https://t.me/${partner}?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    // ----- Wire UI -----
+    document.getElementById("btnCatalog").onclick = () => {
+      document.getElementById("q").focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    document.getElementById("btnHelp").onclick = () => {
+      alert("Как это работает:\n1) Оформляешь подписку\n2) Получаешь доступ к клубным ценам\n3) Нажимаешь «Купить» - открывается чат партнёра с кодом.\n\nВ демо: подписка и доступ не ограничены.");
+    };
+
+    document.getElementById("btnJoin").onclick = () => {
+      alert("Демо подписки:\nBASIC 490 руб/мес\nPLUS 790 руб/мес\n\nВ реальной версии подключим оплату и проверку подписки.");
+    };
+
+    document.getElementById("q").addEventListener("keydown", (e) => {
+      if (e.key === "Enter"){
+        query = e.target.value;
+        renderGrid();
+      }
+    });
+    document.getElementById("q").addEventListener("input", (e) => {
+      query = e.target.value;
+      renderGrid();
+    });
+
+    const dlg = document.getElementById("dlg");
+    document.getElementById("btnCartOpen").onclick = () => { renderCartDialog(); dlg.showModal(); };
+    document.getElementById("btnCheckout").onclick = () => { renderCartDialog(); dlg.showModal(); };
+    document.getElementById("btnClose").onclick = () => dlg.close();
+    document.getElementById("btnSend").onclick = () => sendCartToPartner();
+
+    // ----- Init -----
+    renderCats();
+    renderGrid();
+    renderCartSummary();
   </script>
 </body>
 </html>
