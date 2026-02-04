@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Парфюм Клуб</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, Arial; margin: 0; padding: 16px; }
+    .card { border: 1px solid #e5e5e5; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .btn { width: 100%; padding: 14px; border-radius: 12px; border: 0; font-size: 16px; }
+    .row { display: flex; gap: 8px; }
+    .pill { padding: 10px 12px; border: 1px solid #e5e5e5; border-radius: 999px; flex: 1; text-align: center; }
+  </style>
+</head>
+<body>
+  <h2>Парфюм Клуб</h2>
+  <div class="card">
+    <div>Статус: <b>Демо-режим</b></div>
+    <div style="margin-top:10px" class="row">
+      <div class="pill" onclick="showCatalog()">Каталог</div>
+      <div class="pill" onclick="showHow()">Как купить</div>
+    </div>
+  </div>
+
+  <div id="content"></div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.expand();
+      tg.MainButton.hide();
+    }
+
+    const demoItems = [
+      { name: "Dior Sauvage EDP 100", club: 7300, retail: 9990, partner: "partner_shop" },
+      { name: "Bleu de Chanel EDP 100", club: 10900, retail: 13990, partner: "partner_shop" },
+      { name: "Kilian Black Phantom 50", club: 15900, retail: 19990, partner: "partner_shop" }
+    ];
+
+    function money(x){ return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+
+    function showCatalog() {
+      const html = demoItems.map((p, idx) => `
+        <div class="card">
+          <div><b>${p.name}</b></div>
+          <div style="margin-top:6px">Цена клуба: <b>${money(p.club)}</b></div>
+          <div>Розница: ${money(p.retail)} | Экономия: <b>${money(p.retail - p.club)}</b></div>
+          <button class="btn" style="margin-top:10px" onclick="buy(${idx})">Купить у партнёра</button>
+        </div>
+      `).join("");
+      document.getElementById("content").innerHTML = `<h3>Каталог</h3>${html}`;
+    }
+
+    function showHow(){
+      document.getElementById("content").innerHTML = `
+        <div class="card">
+          <h3>Как купить</h3>
+          <div>1) Оформляешь подписку (в демо - пропущено)</div>
+          <div>2) Выбираешь аромат в каталоге</div>
+          <div>3) Нажимаешь “Купить” - откроется чат партнёра с кодом</div>
+        </div>
+      `;
+    }
+
+    function buy(i){
+      const p = demoItems[i];
+      const code = "CLUB490";
+      const text = encodeURIComponent(`Хочу купить: ${p.name}. Код: ${code}`);
+      window.open(`https://t.me/${p.partner}?text=${text}`, "_blank");
+    }
+
+    showCatalog();
+  </script>
+</body>
+</html>
